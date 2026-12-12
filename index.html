@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1f1b24" />
+  <meta name="description" content="Уютная 2D-игра о нашем лете и осени: воспоминания с фотографиями, голосовые, живая Мелисса, мини-игры и финальное письмо." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:title" content="Алёна ♥ Артём — 2026: Наши воспоминания" />
+  <meta property="og:description" content="Уютная 2D-прогулка по нашему лету и осени: фото, голосовые, мини-игры, кошка Мелисса и памятное письмо 💟" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Алёна ♥ Артём — 2026: Наши воспоминания" />
+  <meta name="twitter:description" content="Уютная 2D-игра о нашем лете и осени: фото, голосовые, мини-игры и финальное письмо 💟" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='2' y='2' width='4' height='2' fill='%23d84664'/%3E%3Crect x='10' y='2' width='4' height='2' fill='%23d84664'/%3E%3Crect x='1' y='4' width='6' height='4' fill='%23e85a78'/%3E%3Crect x='9' y='4' width='6' height='4' fill='%23e85a78'/%3E%3Crect x='3' y='4' width='2' height='2' fill='%23ffd6e2'/%3E%3Crect x='2' y='6' width='12' height='4' fill='%23d84664'/%3E%3Crect x='4' y='10' width='8' height='2' fill='%23b72f4f'/%3E%3Crect x='6' y='12' width='4' height='2' fill='%23b72f4f'/%3E%3Crect x='7' y='14' width='2' height='1' fill='%238c1d38'/%3E%3C/svg%3E" />
+  <title>Алёна ♥ Артём — 2026: Наши воспоминания</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Live 2D Game World Canvas -->
+    <canvas id="gameCanvas" aria-label="2D игровой мир воспоминаний"></canvas>
+
+    <!-- Preloader Overlay -->
+    <div id="preloaderOverlay" class="preloader-overlay" role="status" aria-live="polite" aria-label="Загрузка игры">
+      <div class="preloader-card">
+        <div class="preloader-icon" aria-hidden="true">💌</div>
+        <h2 class="preloader-title">Загружаем воспоминания…</h2>
+        <div class="preloader-bar-track" aria-hidden="true">
+          <div id="preloaderBarFill" class="preloader-bar-fill"></div>
+        </div>
+        <div class="preloader-meta">
+          <span id="preloaderPercent">0%</span>
+          <span id="preloaderCount">0 / 36</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title Overlay -->
+    <section id="titleScreen" class="title-overlay" aria-label="Стартовый экран">
+      <div class="title-card">
+        <div class="title-year-tag">2026</div>
+        <h1 class="title-heading">
+          <span class="name-alena">АЛЁНА</span>
+          <span class="title-heart">♥</span>
+          <span class="name-artyom">АРТЁМ</span>
+        </h1>
+        <p class="title-subtitle">уютная игра о нашем лете и осени</p>
+        <div class="days-badge" id="titleDaysBadge">♥ Вместе уже 0 дней (с 9 мая 2025)</div>
+        <div class="title-actions">
+          <button id="btnStartGame" class="pixel-btn pixel-btn--gold pixel-btn--lg" type="button">
+            ▶ НАЧАТЬ
+          </button>
+          <button id="btnTitleAudio" class="pixel-btn pixel-btn--cream" type="button" aria-label="Включить или выключить музыку">
+            ♪ МУЗЫКА: ВКЛ
+          </button>
+        </div>
+        <p class="title-stats" id="titleStats">загружено 28 фото • 5 голосовых • 4 мини-игры</p>
+      </div>
+    </section>
+
+    <!-- In-Game HUD -->
+    <header id="hud" class="hud hidden">
+      <!-- Top-Left Chapter & Sticker Panel -->
+      <aside class="hud-panel hud-chapters" aria-label="Навигация по главам">
+        <div class="hud-panel-head">
+          <span class="hud-couple">Алёна <span class="heart-red">♥</span> Артём</span>
+          <span class="hud-count" id="hudProgress">0/30</span>
+        </div>
+        <div class="hud-chapter-sub" id="hudChapterTitle">Июнь 2026</div>
+        <nav class="chapter-pills" id="chapterTabs" aria-label="Главы"></nav>
+        <div class="hud-stickers" id="hudStickers" aria-label="Коллекция стикеров"></div>
+      </aside>
+
+      <!-- Top-Right Action Controls -->
+      <div class="hud-controls">
+        <button id="btnHugAction" class="pixel-icon-btn" type="button" title="Обнять / Мяу (H)">
+          <span class="btn-emoji">💟</span>
+          <span class="btn-label">Обнять</span>
+        </button>
+        <button id="btnToggleOutfit" class="pixel-icon-btn" type="button" title="Сменить одежду (O)">
+          <span class="btn-emoji">👕</span>
+          <span class="btn-label" id="outfitLabel">Худи</span>
+        </button>
+        <button id="btnSwapHero" class="pixel-icon-btn" type="button" title="Поменять ведущего персонажа (Tab)">
+          <span class="btn-emoji">🔄</span>
+          <span class="btn-label" id="swapHeroLabel">Алёна</span>
+        </button>
+        <button id="btnOpenCalendar" class="pixel-icon-btn" type="button" title="Календарь главы (C)">
+          <span class="btn-emoji">📅</span>
+          <span class="btn-label">Календарь</span>
+        </button>
+        <button id="btnTogglePlaylist" class="pixel-icon-btn" type="button" title="Плеер и треки (M)">
+          <span class="btn-emoji">🎵</span>
+          <span class="btn-label">Треки</span>
+        </button>
+        <button id="btnToggleMute" class="pixel-icon-btn" type="button" title="Звук вкл/выкл">
+          <span id="muteIcon" class="btn-emoji">🔊</span>
+        </button>
+        <button id="btnOpenGuide" class="pixel-icon-btn" type="button" title="Подсказки и словарь пары">
+          <span class="btn-emoji">❓</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Music Toast / Mini Track Pill -->
+    <div id="nowPlayingPill" class="now-playing hidden" role="status" aria-live="polite">
+      <span class="np-note">♪</span>
+      <span id="nowPlayingText">Alex G — Not Anywhere</span>
+    </div>
+
+    <!-- SS-Rank Celebration Toast + Confetti -->
+    <canvas id="confettiCanvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
+    <div id="ssToast" class="ss-toast hidden" role="status" aria-live="polite">
+      🏆 Пройдено на SS-ранг! ♥
+    </div>
+
+    <!-- Playlist Drawer -->
+    <aside id="playlistDrawer" class="pixel-panel playlist-drawer hidden" aria-label="Музыкальный плеер">
+      <div class="drawer-head">
+        <span>🎵 Саундтрек игры</span>
+        <button id="btnClosePlaylist" class="pixel-close-btn" type="button" aria-label="Закрыть плеер">✕</button>
+      </div>
+      <div class="playlist-status">
+        <span id="playlistCurrentLabel">Сейчас играет: —</span>
+        <div class="playlist-mini-btns">
+          <button id="btnPrevTrack" class="pixel-btn pixel-btn--sm pixel-btn--cream" type="button">⏮</button>
+          <button id="btnPlayPauseTrack" class="pixel-btn pixel-btn--sm pixel-btn--gold" type="button">⏯</button>
+          <button id="btnNextTrack" class="pixel-btn pixel-btn--sm pixel-btn--cream" type="button">⏭</button>
+        </div>
+      </div>
+      <ul id="playlistList" class="playlist-list"></ul>
+    </aside>
+
+    <!-- Bottom Center Floating Navigation / Interaction CTA -->
+    <div id="bottomCtaBar" class="bottom-cta hidden">
+      <button id="btnNearbyInteract" class="pixel-btn pixel-btn--pink hidden" type="button">
+        ✨ Открыть воспоминание
+      </button>
+      <button id="btnNextChapter" class="pixel-btn pixel-btn--gold" type="button">
+        ▶ ДАЛЬШЕ: ИЮЛЬ
+      </button>
+    </div>
+
+    <!-- Touch Controls (Mobile / Tablet) -->
+    <div id="touchControls" class="touch-controls hidden" aria-hidden="true">
+      <div id="joystickZone" class="joystick-zone">
+        <div class="joystick-base">
+          <div id="joystickKnob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <button id="btnTouchInteract" class="touch-action-btn hidden" type="button">
+        <span class="touch-action-icon">♥</span>
+        <span id="touchActionLabel" class="touch-action-text">Открыть</span>
+      </button>
+    </div>
+
+    <!-- MODAL 1: Scrapbook Flip-Calendar -->
+    <div id="calendarModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="calMonthTitle">
+      <div class="pixel-panel calendar-card">
+        <div class="calendar-rings" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div id="calTapeLeft" class="cal-washi cal-washi--left" aria-hidden="true"></div>
+        <div id="calTapeRight" class="cal-washi cal-washi--right" aria-hidden="true"></div>
+        <div id="calCornerStickers" class="cal-corner-stickers" aria-hidden="true"></div>
+        <button id="btnCloseCalendar" class="pixel-close-btn calendar-close" type="button" aria-label="Закрыть календарь">✕</button>
+
+        <div class="calendar-header">
+          <h2 class="cal-title">
+            <span id="calMonthTitle" class="cal-month-red">ИЮЛЬ</span>
+            <span class="cal-year">2026</span>
+          </h2>
+          <p id="calSubtitle" class="cal-subtitle">Душный автобус, букет невесты и стучащий трамвай</p>
+        </div>
+
+        <!-- Mini-Cassette Voice Player inside Calendar -->
+        <div id="calVoiceBar" class="voice-bar cassette-bar hidden">
+          <div class="cassette-reels" aria-hidden="true">
+            <span class="cassette-reel"></span>
+            <span class="cassette-reel"></span>
+          </div>
+          <button id="calVoicePlayBtn" class="voice-play-btn" type="button" aria-label="Воспроизвести голосовое">▶</button>
+          <div class="voice-label-group">
+            <span class="voice-tag" id="calVoiceTitle">ГОЛОСОВОЕ</span>
+            <select id="calVoiceSelect" class="voice-select hidden" aria-label="Выбрать голосовое"></select>
+          </div>
+          <div id="calVoiceWave" class="voice-wave" aria-hidden="true"></div>
+          <span id="calVoiceTime" class="voice-time">0:00</span>
+        </div>
+
+        <div class="calendar-weekdays">
+          <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+
+        <div class="calendar-footer">
+          <span id="calViewedCounter" class="cal-viewed-counter">просмотрено 0 из 8</span>
+          <button id="btnCalBackToMap" class="pixel-btn pixel-btn--gold" type="button">НА КАРТУ ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: Memory / Polaroid / Dialogue / Voice Viewer -->
+    <div id="memoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="memTitle">
+      <div class="polaroid-shell">
+        <div class="masking-tape" aria-hidden="true"></div>
+        <button id="btnCloseMemory" class="pixel-close-btn memory-close" type="button" aria-label="Закрыть окно">✕</button>
+
+        <div class="memory-layout" id="memoryLayout">
+          <div class="memory-photo-col" id="memoryPhotoCol">
+            <div class="photo-frame">
+              <img id="memoryPhotoImg" src="" alt="Фотография воспоминания" />
+            </div>
+            <div class="photo-pager hidden" id="photoPager">
+              <button id="btnPrevPhoto" class="pixel-btn pixel-btn--sm pixel-btn--cream" type="button">◀</button>
+              <span id="photoPagerText">1 / 3</span>
+              <button id="btnNextPhoto" class="pixel-btn pixel-btn--sm pixel-btn--cream" type="button">▶</button>
+            </div>
+          </div>
+
+          <div class="memory-text-col">
+            <div class="memory-meta-row">
+              <span id="memBadge" class="mem-badge">Глава 1</span>
+              <span id="memDate" class="mem-date">29 июня, понедельник</span>
+            </div>
+            <h3 id="memTitle" class="mem-title">Заголовок</h3>
+            <p id="memCaption" class="mem-caption">Подпись</p>
+            <div id="memDialogues" class="mem-dialogues"></div>
+            <div id="memVoicesBox" class="mem-voices hidden"></div>
+            <div class="memory-actions">
+              <button id="btnMemoryNext" class="pixel-btn pixel-btn--gold" type="button">Дальше ♥</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 3: Mini-Game Popup -->
+    <div id="minigameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mgTitle">
+      <div class="pixel-panel minigame-card">
+        <button id="btnCloseMinigame" class="pixel-close-btn" type="button" aria-label="Закрыть мини-игру">✕</button>
+        <h2 id="mgTitle" class="mg-title">Мини-игра</h2>
+        <p id="mgSubtitle" class="mg-subtitle"></p>
+        <div id="mgStats" class="mg-stats"></div>
+        <div id="mgStage" class="mg-stage"></div>
+        <div id="mgResult" class="mg-result hidden">
+          <p id="mgResultText" class="mg-result-text"></p>
+          <div class="mg-result-actions">
+            <button id="btnMgRetry" class="pixel-btn pixel-btn--cream" type="button">↺ Сыграть ещё</button>
+            <button id="btnMgClaim" class="pixel-btn pixel-btn--gold hidden" type="button">✨ Забрать стикер</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 4: Guide & Couple Dictionary -->
+    <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="pixel-panel guide-card">
+        <button id="btnCloseGuide" class="pixel-close-btn" type="button" aria-label="Закрыть справку">✕</button>
+        <h2 id="guideTitle" class="guide-title">📖 Словарь пары и управление</h2>
+        <div class="guide-body">
+          <div class="guide-section">
+            <h4>🎮 Как играть</h4>
+            <p><strong>ПК:</strong> <kbd>WASD</kbd> / <kbd>Стрелки</kbd> или клик по карте; <kbd>E</kbd> / <kbd>Space</kbd> — открыть точку; <kbd>H</kbd> — обнять / Мяу; <kbd>O</kbd> — одежда; <kbd>Tab</kbd> — поменять Алёну и Артёма.</p>
+            <p><strong>Телефон:</strong> джойстик слева или тап по карте; кнопка <strong>♥ Открыть</strong> справа внизу.</p>
+          </div>
+          <div class="guide-section">
+            <h4>💛 Золотые правила речи</h4>
+            <ul>
+              <li>Утром — только <strong>«Доброе утречко»</strong>.</li>
+              <li>Перед сном — строго <strong>«Сладких снов»</strong> (никакого «Спокойной ночи»!).</li>
+              <li>Лучшая похвала — <strong>«Умничка»</strong> (и никогда сухое «Молодец»).</li>
+              <li>Переклички — <strong>«Мяу / Мав / Аф / Гав-гав / Ня»</strong>.</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h4>🐾 Секреты и стикеры</h4>
+            <p>Пройди все 4 мини-игры 🎮 на карте, погладь живую Мелиссу и поболтай с прохожими-пасхалками!</p>
+          </div>
+        </div>
+        <div class="guide-footer">
+          <button id="btnResetProgress" class="pixel-btn pixel-btn--sm pixel-btn--cream" type="button">↺ Сбросить прогресс</button>
+          <button id="btnCloseGuideOk" class="pixel-btn pixel-btn--gold" type="button">Понятно ♥</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINALE STAGE 1: Starry Heart Photo Collage -->
+    <section id="heartFinale" class="finale-overlay hidden" aria-label="Коллаж в форме сердца">
+      <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
+      <div class="finale-top-bar">
+        <div class="finale-badge">✨ Все наши моменты — в одном сердце</div>
+        <button id="btnHeartBack" class="pixel-btn pixel-btn--sm pixel-btn--cream" type="button">← На карту</button>
+      </div>
+      <div id="heartCollageStage" class="heart-collage-stage"></div>
+      <div class="finale-bottom-bar">
+        <span class="finale-hint">Нажми на любую карточку, чтобы рассмотреть ближе</span>
+        <button id="btnToLetter" class="pixel-btn pixel-btn--gold pixel-btn--lg" type="button">
+          ДАЛЬШЕ: ПИСЬМО ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- FINALE STAGE 2: Final Love Letter -->
+    <section id="letterFinale" class="letter-overlay hidden" aria-label="Финальное письмо">
+      <div class="letter-paper">
+        <div class="letter-deco-hearts" aria-hidden="true">💟 💌 💟</div>
+        <h2 class="letter-heading">Булка моя любимая,</h2>
+        <div id="letterBody" class="letter-body"></div>
+        <div class="letter-signature">
+          <p>Сладких снов в каждый твой день.</p>
+          <p class="sig-name">Твой Артём (СС ранг) ❤️</p>
+        </div>
+        <div class="letter-days-note" id="letterDaysBadge"></div>
+        <div class="letter-actions">
+          <button id="btnBackToHeart" class="pixel-btn pixel-btn--cream" type="button">♥ К сердцу из фото</button>
+          <button id="btnBackToWorld" class="pixel-btn pixel-btn--gold" type="button">↺ Прогуляться ещё раз</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/renderer.js"></script>
+  <script defer src="./js/minigames.js"></script>
+  <script defer src="./js/ui.js"></script>
+  <script defer src="./js/main.js"></script>
+</body>
+</html>
